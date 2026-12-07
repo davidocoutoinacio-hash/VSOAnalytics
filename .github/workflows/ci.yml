@@ -36,6 +36,13 @@ jobs:
         working-directory: backend
         run: |
           pip install -r requirements.txt
+      - name: Generate throwaway JWT keys
+        working-directory: backend
+        run: |
+          python scripts/generate_jwt_keypair.py | grep -E '^JWT_[A-Z_]+=' | while IFS= read -r line; do
+            echo "::add-mask::${line#*=}"
+            echo "$line" >> "$GITHUB_ENV"
+          done
       - name: Run backend tests
         working-directory: backend
         run: python -m pytest -v
