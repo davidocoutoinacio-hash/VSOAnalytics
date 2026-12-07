@@ -1,0 +1,502 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand identity: VSO soft red/terracotta (logo-vso), Anthropic-inspired clay tone,
+     replacing the earlier blue palette. */
+  --paper: #f7f7f8;
+  --surface: #ffffff;
+  --ink: #3d3d3d;
+  --muted: #8a8a8a;
+  --mist: #ececea;
+
+  --rail: #a8503d; /* deep clay -- icon sidebar */
+  --rail-hover: #cc785c; /* soft terracotta -- active/hover pill on the rail */
+  --rail-ink: #ffffff;
+  --rail-mist: #b86550; /* divider lines within the dark rail */
+
+  --brand: #cc785c; /* soft terracotta: links, active tab underline, CTAs, "Mandou bem!" */
+  --brand-tint: #f5e6de; /* light clay tint, e.g. notification cards */
+  --info: #a8503d; /* deep clay: table headers, section eyebrows */
+
+  /* Indicator category dots, matched to the Bronze/Prata/Ouro/Diamante tier palette (bright,
+     saturated) instead of the old blue/orange/green set. */
+  --cat-bronze: #f2884b;
+  --cat-prata: #5ac8fa;
+  --cat-ouro: #ffc933;
+  --cat-diamante: #22d3ee;
+
+  --font-display: var(--font-space-grotesk);
+  --font-body: var(--font-inter);
+  --font-data: var(--font-plex-mono);
+
+  /* Fase 6 -- paleta rica do frontend do assistente, portada do outro serviço interno. brand-primary/
+     brand-accent são a MESMA marca já usada acima (--brand #cc785c / --info #a8503d) -- não é
+     coincidência, resolvem do mesmo RGB. O resto da escala (dark/light, superfície, texto) é
+     nova, escopada só aos componentes em components/assistant/ -- não troca nem substitui a
+     paleta mínima usada no resto do dashboard/admin (paper/surface/ink/muted/mist/rail/brand/
+     info continuam exatamente como estavam). --assistant-*-rgb pode ser sobrescrito por tenant
+     via useAssistantBranding(), escopado num wrapper da própria página do assistente. */
+  --assistant-primary-rgb: 204 120 92;
+  --assistant-accent-rgb: 168 80 61;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-mist: var(--mist);
+  --color-rail: var(--rail);
+  --color-rail-hover: var(--rail-hover);
+  --color-rail-ink: var(--rail-ink);
+  --color-rail-mist: var(--rail-mist);
+  --color-brand: var(--brand);
+  --color-brand-tint: var(--brand-tint);
+  --color-info: var(--info);
+  --color-cat-bronze: var(--cat-bronze);
+  --color-cat-prata: var(--cat-prata);
+  --color-cat-ouro: var(--cat-ouro);
+  --color-cat-diamante: var(--cat-diamante);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-data);
+
+  /* Fase 6 -- paleta rica do assistente, ver comentário em :root acima. */
+  --color-brand-primary: rgb(var(--assistant-primary-rgb));
+  --color-brand-primary-dark: #a8503d;
+  --color-brand-primary-light: #f3e0d8;
+  --color-brand-primary-lighter: #fbf3ef;
+  --color-brand-accent: rgb(var(--assistant-accent-rgb));
+  --color-brand-accent-light: #f5e6e0;
+  --color-brand-action: rgb(var(--assistant-accent-rgb));
+  --color-brand-success: #059669;
+  --color-brand-error: #dc2626;
+  --color-brand-bg: #fafbfc;
+  --color-brand-bg-secondary: #f4f6f8;
+  --color-brand-surface: #ffffff;
+  --color-brand-surface-secondary: #fafbfc;
+  --color-brand-border: #e8eaed;
+  --color-brand-border-light: #f0f2f5;
+  --color-brand-text: #1a1d20;
+  --color-brand-text-secondary: #6f747e;
+  --color-brand-text-tertiary: #9399a8;
+  --color-brand-text-muted: #b0b8c1;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-data {
+  font-family: var(--font-data), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Login page background, reused from an internal auth page (
+   globals.css .auth-bg) -- soft radial gradient blobs over a near-white background, re-themed to
+   VSO Analytics' soft terracotta palette. */
+.auth-bg {
+  background-color: #fafbfc;
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(204,120,92, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(168,80,61, 0.05) 0%, transparent 50%);
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+@keyframes fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Gentle breathing scale on the gauge's current-tier badge -- transform-box: fill-box makes the
+   center-based transform-origin work for an SVG element (default SVG origin is the viewport's
+   0,0, not the element's own bounding box). */
+.gauge-badge-pulse {
+  animation: badge-pulse 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes badge-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.stagger-in {
+  animation: fade-in 0.4s ease-out both;
+  animation-delay: calc(var(--stagger-index, 0) * 60ms);
+}
+
+.hover-lift {
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+}
+
+.hover-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px -12px rgba(168,80,61, 0.25);
+}
+
+/* Every non-disabled button in the app gets a press/hover feel site-wide -- deliberately global
+   (not a utility class you opt into per-button) since buttons are styled ad hoc across ~40 files
+   with no shared Button component, and manually threading a class through all of them would miss
+   spots. Opt out with .no-press on any button that must stay static (rare). */
+button:not(:disabled):not(.no-press) {
+  transition:
+    transform 0.12s ease-out,
+    filter 0.12s ease-out,
+    box-shadow 0.12s ease-out;
+}
+
+button:not(:disabled):not(.no-press):hover {
+  filter: brightness(1.05);
+}
+
+button:not(:disabled):not(.no-press):active {
+  transform: scale(0.96);
+}
+
+.icon-hover {
+  transition: transform 0.15s ease-out;
+}
+
+.icon-hover:hover {
+  transform: scale(1.12);
+}
+
+.animate-heart-pop {
+  animation: heart-pop 0.4s cubic-bezier(0.17, 0.89, 0.32, 1.49);
+}
+
+@keyframes heart-pop {
+  0% {
+    transform: scale(0.7);
+  }
+  60% {
+    transform: scale(1.25);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Shared drawer (Saldo/Notificações/Chat) -- slides in from the right instead of snapping into
+   place, with the backdrop fading in behind it. */
+.drawer-backdrop {
+  animation: backdrop-fade-in 0.2s ease-out;
+}
+
+.drawer-panel {
+  animation: drawer-slide-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes backdrop-fade-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes drawer-slide-in {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Shimmering placeholder for loading states, replacing plain "Carregando..." text. */
+.skeleton {
+  background: linear-gradient(90deg, var(--mist) 25%, #f7f7f5 37%, var(--mist) 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  border-radius: 8px;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+/* ── Fase 6: frontend do assistente, portado de outro serviço interno ──────
+   .animate-fade-in/@keyframes fade-in já existem acima (idênticos ao original, sem duplicar). */
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.25s ease-out;
+}
+
+@keyframes slide-in-left {
+  0% {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 0.25s ease-out;
+}
+
+@keyframes slide-in-right {
+  0% {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.animate-bounce-in {
+  animation: bounce-in 0.3s ease-out;
+}
+
+@keyframes bounce-in {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-dot-bounce {
+  animation: dot-bounce 1.4s ease-in-out infinite;
+}
+
+@keyframes dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-6px);
+    opacity: 1;
+  }
+}
+
+.animate-ring-pulse {
+  animation: ring-pulse 1.5s ease-in-out infinite;
+}
+
+/* Soft neon glow around the VSO logo mark, breathing between a tight and a wide halo. */
+.logo-neon-glow {
+  animation: logo-neon-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes logo-neon-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 8px rgba(204, 120, 92, 0.55),
+      0 0 18px rgba(204, 120, 92, 0.35),
+      0 0 32px rgba(204, 120, 92, 0.2);
+  }
+  50% {
+    box-shadow:
+      0 0 14px rgba(204, 120, 92, 0.8),
+      0 0 30px rgba(204, 120, 92, 0.55),
+      0 0 52px rgba(204, 120, 92, 0.3);
+  }
+}
+
+@keyframes ring-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0px rgba(204,120,92, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(204,120,92, 0);
+  }
+}
+
+.animate-shimmer-rotate {
+  animation: shimmer-rotate 2s linear infinite;
+}
+
+@keyframes shimmer-rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dotBounce {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  35% {
+    transform: translateY(-7px);
+    opacity: 1;
+  }
+}
+
+.bubble-user {
+  background: linear-gradient(135deg, #cc785c 0%, #a8503d 100%);
+  @apply px-4 py-3 text-sm leading-relaxed text-white;
+  border-radius: 20px 20px 6px 20px;
+  box-shadow: 0 4px 14px rgba(47, 128, 237, 0.3);
+}
+
+.bubble-ai {
+  @apply bg-white px-4 py-3.5 text-sm leading-relaxed text-slate-700;
+  border-radius: 20px 20px 20px 6px;
+  border: 1px solid #e2e8f0;
+  box-shadow:
+    0 2px 12px rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.sidebar-elegant {
+  @apply border-r border-brand-border bg-brand-surface;
+}
+
+.sidebar-item {
+  @apply flex cursor-pointer items-center gap-3 rounded-xl px-3 py-3 text-sm;
+  @apply text-brand-text-secondary;
+  @apply transition-all duration-200;
+  @apply hover:bg-brand-primary-lighter hover:text-brand-primary;
+}
+
+.sidebar-item.active {
+  @apply bg-brand-primary-lighter font-semibold text-brand-primary;
+  @apply shadow-[0_1px_3px_rgba(204,120,92,0.15)];
+}
+
+.sidebar-item:active {
+  @apply scale-95;
+}
+
+.sessions-list {
+  @apply space-y-1.5;
+}
+
+.suggestion-card {
+  @apply flex w-full items-center gap-3 rounded-2xl bg-brand-surface px-4 py-3;
+  @apply border border-brand-border text-left text-sm text-brand-text;
+  @apply transition-all duration-200;
+  @apply hover:border-brand-primary/60 hover:bg-brand-primary-lighter hover:text-brand-primary;
+  @apply hover:shadow-[0_2px_12px_rgba(204,120,92,0.15)];
+  @apply active:scale-95;
+}
+
+.icon-circular-bg {
+  @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-brand-primary-lighter;
+  @apply transition-all duration-200;
+}
+
+.suggestion-card:hover .icon-circular-bg {
+  @apply bg-brand-primary-light;
+}
+
+.gradient-brand {
+  background: linear-gradient(135deg, #cc785c 0%, #a8503d 100%);
+}
+
+.trust-block {
+  @apply flex items-center gap-3 rounded-xl px-4 py-3;
+  @apply border border-brand-primary/20 bg-brand-primary-lighter;
+  @apply text-xs leading-relaxed text-brand-text-secondary;
+}
+
+.trust-block-icon {
+  @apply h-5 w-5 shrink-0 text-brand-primary;
+}
+
+.welcome-container {
+  @apply flex flex-1 flex-col items-center justify-center p-6 text-center;
+  animation: fade-in-up 0.5s ease-out;
+}
+
+.avatar-elevated {
+  @apply flex items-center justify-center overflow-hidden rounded-full;
+  @apply shadow-[0_8px_24px_rgba(204,120,92,0.25)];
+  @apply transition-all duration-300;
+}
+
+.avatar-elevated:hover {
+  @apply shadow-[0_12px_32px_rgba(204,120,92,0.35)];
+  @apply scale-105;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
